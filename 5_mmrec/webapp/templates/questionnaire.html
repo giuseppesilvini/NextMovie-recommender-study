@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% from 'questions.html' import scale with context %}
+{% from 'poster.html' import poster with context %}
+{% block content %}
+<div class="page-heading"><h1>{{ t(title) }}</h1></div>
+<section class="glass panel list-panel {% if final %}evaluation-panel final-panel{% endif %}">
+{% if database_error %}
+<p class="notice" role="alert">{{ t("L'archivio non è al momento disponibile. Non è stato confermato alcun salvataggio. Riprova tra poco.") }}</p>
+{% if request.method == 'POST' %}<form method="post">{% for key, value in retry_fields %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}<button class="button primary">{{ t("Riprova l'invio") }}</button></form>{% else %}<a class="button primary" href="{{ request.path }}">{{ t("Riprova") }}</a>{% endif %}
+{% elif credits %}
+<a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer"><img class="tmdb-logo" src="https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg" alt="TMDB" loading="lazy"></a>
+<p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+<p>{{ t("Locandine fornite dal CDN di TMDB, associate ai film tramite ") }}<a href="https://github.com/giuspillo/M3L_10M_20M/blob/413380be183ca169a9306ee7e280a053da8e3cb5/1_download_raw/download_posters/REPRO_poster_links.tsv" target="_blank" rel="noopener noreferrer">{{ t("REPRO_poster_links.tsv del progetto M³L") }}</a>{{ t(". I titoli e i generi del catalogo provengono dai dati MovieLens del progetto.") }}</p>
+{% else %}
+{% if error %}<p class="notice" role="alert" data-questionnaire-error>{{ t(error) }}</p>{% endif %}
+{% if final %}
+<button type="button" class="button secondary review-launch" id="open-lists">{{ t("Rivedi le liste") }}</button>
+<div class="evaluation-layout">
+<aside class="film-column" id="desktop-review">
+<div id="list-browser">
+<h2>{{ t("Consulta le liste") }}</h2><p class="hint">{{ t("Aprire una lista serve solo a consultarla. Indica le tue risposte nelle domande.") }}</p>
+<div class="review-tabs" role="group" aria-label="{{ t("Lista da consultare") }}">
+{% for key, entry in summaries.items() %}<button type="button" class="review-tab" data-list="{{ key }}" aria-controls="review-list-{{ key }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ t(entry.label) }}</button>{% endfor %}
+</div>
+{% for key, entry in summaries.items() %}<section id="review-list-{{ key }}" class="review-list" {% if not loop.first %}hidden{% endif %} aria-label="{{ t(entry.label) }}">
+<h3>{{ t(entry.label) }}</h3><div class="recommendations">
+{% for movie in entry.movies %}<article class="recommendation">{{ poster(movie.oldID) }}<div class="movie-info"><span class="rank">{{ '%02d'|format(movie.position) }}</span><h3>{{ movie.title }}</h3><p>{{ movie.genres|replace('|', ' · ') }}</p></div></article>{% endfor %}
+</div></section>{% endfor %}
+</div>
+</aside>
+<dialog id="lists-dialog" aria-label="{{ t("Consultazione delle liste") }}"><button type="button" class="button secondary" id="close-lists">{{ t("Chiudi e torna alle domande") }}</button><div id="mobile-review"></div></dialog>
+<div class="question-column">
+{% endif %}
+<form method="post" data-answers>
+<input type="hidden" name="_revision" value="{{ form_revision }}"><input type="hidden" name="_participation" value="{{ g.participation.id if g.participation else '' }}">
+{% if initial %}<input type="hidden" name="_operation" value="{{ operation_token('initial') }}">{% endif %}
+{% if initial %}
+{% for key, field in initial.items() %}<label for="{{ key }}">{{ t(field[0]) }}</label><select id="{{ key }}" name="{{ key }}" required><option value="">{{ t("Scegli un’opzione") }}</option>{% for option in field[1] %}<option value="{{ option }}" {% if values.get(key)==option %}selected{% endif %}>{{ t(option) }}</option>{% endfor %}</select>{% endfor %}
+{% elif final %}
+{% for key, question in final_questions.items() %}
+<label for="{{ key }}">{{ t(question) }}</label><select id="{{ key }}" name="{{ key }}" required><option value="">{{ t("Scegli un’opzione") }}</option>{% for choice in choices %}<option value="{{ choice }}" {% if values.get(key)==choice %}selected{% endif %}>{{ t(choice) }}</option>{% endfor %}</select>
+{% endfor %}
+{% else %}{{ scale(questions, values) }}{% endif %}
+{% if final %}<p id="final-submit-note" class="hint">{{ t("Dopo l’invio non potrai più modificare le risposte.") }}</p>{% endif %}
+<div class="list-nav">{% if back_url %}<a class="button secondary" href="{{ back_url }}">← {{ t("Precedente") }}</a>{% endif %}<button class="button primary" type="submit"{% if final %} aria-describedby="final-submit-note"{% endif %}>{% if final %}{{ t("Salva e completa la prova") }}{% else %}{{ t("Salva e continua") }} →{% endif %}</button></div>
+</form>
+{% if final %}</div></div>{% endif %}
+{% endif %}
+</section>
+{% if final %}
+<script>
+// La consultazione cambia solo il pannello visibile, mai i campi delle risposte.
+const browser = document.querySelector('#list-browser');
+const desktop = document.querySelector('#desktop-review');
+const mobile = document.querySelector('#mobile-review');
+const dialog = document.querySelector('#lists-dialog');
+const opener = document.querySelector('#open-lists');
+const phone = window.matchMedia('(max-width: 900px)');
+let questionScroll = 0;
+function fitBrowser() {
+  if (dialog.open) dialog.close();
+  (phone.matches ? mobile : desktop).append(browser);
+}
+phone.addEventListener('change', fitBrowser);
+fitBrowser();
+for (const button of browser.querySelectorAll('[data-list]')) {
+  button.addEventListener('click', () => {
+    for (const tab of browser.querySelectorAll('[data-list]')) tab.setAttribute('aria-pressed', String(tab === button));
+    for (const panel of browser.querySelectorAll('.review-list')) panel.hidden = panel.id !== `review-list-${button.dataset.list}`;
+  });
+}
+opener.addEventListener('click', () => {
+  questionScroll = window.scrollY;
+  dialog.showModal();
+  document.body.classList.add('review-open');
+});
+document.querySelector('#close-lists').addEventListener('click', () => dialog.close());
+dialog.addEventListener('close', () => {
+  document.body.classList.remove('review-open');
+  opener.focus({preventScroll: true});
+  window.scrollTo(0, questionScroll);
+});
+</script>
+{% endif %}
+{% endblock %}

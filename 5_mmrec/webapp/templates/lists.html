@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% from 'questions.html' import scale with context %}
+{% from 'poster.html' import poster with context %}
+{% block title %}{{ t("Lista ") }}{{ number }} · Il tuo prossimo film
+{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="eyebrow"><span></span> {{ t("VALUTAZIONE DELLE LISTE") }} · {{ number }} / {{ total }}</div><h1>{{ t("Una selezione") }} <em>{{ t("da esplorare.") }}</em></h1><p>{{ t("Ecco i film suggeriti a partire dalle tue scelte.") }}</p></div>
+<section class="glass panel list-panel evaluation-panel"><div class="section-heading"><div><div class="overline">{{ t("I TUOI SUGGERIMENTI") }}</div><h2>{{ t("Lista ") }}{{ number }}</h2></div><span class="counter">{{ '%02d'|format(number) }} / {{ '%02d'|format(total) }}</span></div>
+  <nav class="list-switcher" aria-label="{{ t("Navigazione liste") }}">
+    {% for n in range(1, total + 1) %}
+    <a href="{{ url_for('lists', number=n) }}"{% if n == number %} aria-current="page"{% endif %}>
+      <strong>{{ t("Lista ") }}{{ n }}</strong>
+      <small>{% if n in missing %}{{ t("Da completare") }}{% else %}<span aria-hidden="true">✓</span> {{ t("Salvata") }}{% endif %}</small>
+    </a>
+    {% endfor %}
+  </nav>
+  {% if missing %}
+  <p class="list-pending"{% if missing[0] < number %} data-skipped-lists{% endif %}>{{ t("Prima di proseguire, completa le liste mancanti:") }}
+    {% for n in missing %}<a href="{{ url_for('lists', number=n) }}">{{ t("Lista ") }}{{ n }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.
+  </p>
+  {% endif %}
+  <div class="evaluation-layout">
+  <aside class="film-column"><details class="film-review" open><summary>{{ t("Rivedi i film · Lista ") }}{{ number }}</summary>
+  <div class="recommendations">{% for movie in movies %}<article class="recommendation">{{ poster(movie.oldID) }}<div class="movie-info"><span class="rank">{{ '%02d'|format(loop.index) }}</span><h3>{{ movie.title }}</h3><p>{{ movie.genres | replace('|', ' · ') }}</p></div></article>{% endfor %}</div>
+  </details></aside>
+  <div class="question-column">
+  {% if error %}<p class="notice" role="alert" data-questionnaire-error>{{ t(error) }}</p>{% endif %}
+  <form method="post" data-answers><fieldset class="evaluation">
+  <input type="hidden" name="_revision" value="{{ form_revision }}"><input type="hidden" name="_participation" value="{{ g.participation.id if g.participation else '' }}">
+  {{ scale(questions, values, numbered=true) }}
+  </fieldset>
+  <nav class="list-nav" aria-label="{{ t("Navigazione liste") }}">{% if number > 1 %}<a class="button secondary" href="{{ url_for('lists', number=number-1) }}">← {{ t("Precedente") }}</a>{% endif %}<button class="button primary" type="submit">{{ t("Salva e continua") }} →</button></nav>
+  </form>
+  </div></div>
+</section>
+<script>
+// Le liste sono state salvate: la bozza della selezione non serve più.
+try {
+  const draft = JSON.parse(sessionStorage.getItem('movie-selection-draft'));
+  if (draft?.participation === {{ g.participation.id|tojson }}) sessionStorage.removeItem('movie-selection-draft');
+} catch { /* Storage della scheda non disponibile. */ }
+const review = document.querySelector('.film-review');
+const phone = window.matchMedia('(max-width: 900px)');
+function fitReview() { review.open = true; }
+phone.addEventListener('change', fitReview);
+</script>
+{% endblock %}

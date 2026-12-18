@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from 'poster.html' import poster with context %}
+{% block title %}{{ t("Scegli i film · Il tuo prossimo film") }}{% endblock %}
+{% block content %}
+<div class="page-heading"><div class="eyebrow"><span></span> {{ t("PASSO") }} 01 / 02</div><h1>{{ t("I tuoi film,") }} <em>{{ t("il tuo punto di partenza.") }}</em></h1><p>{{ t("Cerca e seleziona da ") }}{{ selection_min }}{{ t(" a ") }}{{ selection_max }}{{ t(" film che ti piacciono. Puoi proseguire appena ne hai scelti ") }}{{ selection_min }}.</p>{% if catalog_years %}<p class="hint">{{ t("Il catalogo comprende film dal ") }}{{ catalog_years[0] }}{{ t(" al ") }}{{ catalog_years[1] }}.</p>{% endif %}</div>
+{% for message in get_flashed_messages() %}<p class="notice" role="alert">{{ t(message) }}</p>{% endfor %}
+{% if save_error %}<p class="notice" role="alert">{{ t(save_error) }}</p>{% endif %}
+<div class="selection-grid" id="movie-app" data-participation="{{ g.participation.id }}" data-min="{{ selection_min }}" data-max="{{ selection_max }}" data-search-url="{{ url_for('search') }}" data-sample-url="{{ url_for('more_movies') }}">
+  <section class="glass panel"><div class="section-heading"><div><div class="overline">{{ t("IL CATALOGO") }}</div><h2>{{ t("Trova un film") }}</h2></div><span class="small-icon">⌕</span></div>
+    <label for="search">{{ t("Titolo del film") }}</label><input id="search" type="search" placeholder="{{ t("Per esempio, Toy Story") }}" autocomplete="off">
+    <p class="hint">{{ t("Scrivi un titolo per cercare nel catalogo.") }}</p><div id="search-status" class="sr-only" role="status"></div><div id="results" class="movie-list"></div>
+    <div class="sample-header"><h2 class="sample-heading">{{ t("Qualche idea dal catalogo") }}</h2><button type="button" class="button secondary" id="more-movies">{{ t("Mostra altri film") }}</button></div><p class="hint">{{ t("Proposte casuali tra i 100 film con più valutazioni. Con la ricerca puoi trovare tutti i titoli del catalogo.") }}</p><p id="sample-status" role="status" class="hint"></p><div id="samples" class="sample-grid"></div>
+  </section>
+  <section class="glass panel chosen"><div class="section-heading"><div><div class="overline">{{ t("LA TUA SELEZIONE") }}</div><h2>{{ t("Film scelti") }}</h2></div><span class="counter" id="counter">{{ t("0 scelti") }}</span></div>
+    <p class="hint">{{ t("Da ") }}{{ selection_min }}{{ t(" a ") }}{{ selection_max }}{{ t(" film. Puoi aggiungerli o rimuoverli prima di confermare. Dopo «Suggeriscimi i film» la selezione sarà definitiva.") }}</p><div id="selected" class="movie-list"><p class="empty">{{ t("I film che scegli appariranno qui.") }}</p></div>
+    <form action="{{ url_for('recommend') }}" method="post" id="selection-form"><input type="hidden" id="selection-revision" name="_revision" value="{{ form_revision }}"><input type="hidden" name="_participation" value="{{ g.participation.id if g.participation else '' }}"><div id="selected-inputs"></div><button class="button primary full" id="submit" disabled>{{ t("Suggeriscimi i film") }} <span>→</span></button></form>
+    <a class="button secondary" href="{{ url_for('initial') }}">← {{ t("Domande iniziali") }}</a>
+  </section>
+</div>
+<script id="selection-labels" type="application/json">{{ selection_labels|tojson }}</script>
+<script src="{{ url_for('static', filename='selection.js') }}" defer></script>
+<script id="retry-movies" type="application/json">{{ (retry_movies or [])|tojson }}</script>
+<script id="sample-movies" type="application/json">{{ (sample_movies or [])|tojson }}</script>
+<script id="poster-urls" type="application/json">{{ poster_urls|tojson }}</script>
+<template id="poster-template">{{ poster(compact=true) }}</template>
+{% endblock %}

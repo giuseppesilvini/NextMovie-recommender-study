@@ -1,0 +1,11 @@
+# MOD: supervisor configuration; fixed image/text pair for initial tests.
+embedding_size: 64
+feat_embed_dim: 64
+n_ui_layers: [3]
+reg_weight: [0.01, 0.001, 0.0001]
+fusion_mode: ['mean']
+weighting: ['alpha']
+dropout: [0.2]
+vision_feature_file: 'image/clip_image.npy'
+text_feature_file: 'text/mpnet.npy'
+hyper_parameters: ['n_ui_layers', 'reg_weight', 'fusion_mode', 'weighting', 'dropout']

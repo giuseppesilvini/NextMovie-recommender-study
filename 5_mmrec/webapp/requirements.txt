@@ -1,0 +1,8 @@
+# MOD: runtime web app, versioni funzionanti su macOS Apple Silicon / Python 3.12.3.
+# Dipendenze dirette; uv risolve le transitive. Nessuna dipendenza CUDA/Linux.
+Flask==3.1.3
+itsdangerous==2.2.0
+numpy==2.4.1
+pandas==2.3.3
+torch==2.9.1
+gunicorn==27.0.1

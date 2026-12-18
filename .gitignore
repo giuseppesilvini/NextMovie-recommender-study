@@ -1,0 +1,65 @@
+# Local environments and caches
+5_mmrec/webapp/.local/
+5_mmrec/webapp/exports/
+**/_env/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/*.py[cod]
+**/.ipynb_checkpoints/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.DS_Store
+
+# Local secrets and machine-specific settings
+.env
+.env.*
+!.env.example
+**/*.pem
+**/*.key
+**/*credentials*
+**/*secret*
+.vscode/*.code-workspace
+
+# Datasets and extracted features (keep dataset documentation and processing code)
+5_mmrec/data/*
+!5_mmrec/data/README.md
+3_process_dataset/ml10m/*.dat
+3_process_dataset/ml10m/*.tsv
+3_process_dataset/ml10m/data/
+**/*.npy
+**/*.npz
+**/*.parquet
+**/*.csv
+**/*.tsv
+
+# Checkpoints, logs, generated results and local metadata inventories
+5_mmrec/src/saved/
+5_mmrec/src/log/
+5_mmrec/full_results/
+5_mmrec/src/recommend_topk/
+5_mmrec/workflow_tools/reports/
+**/*.pth
+**/*.pt
+**/*.ckpt
+**/*.pkl
+**/*.pickle
+**/*.log
+
+# Temporary files and editor backups
+**/*.tmp
+**/*.swp
+**/*.bak
+**/*.bak_*
+**/*backup*
+**/*~
+
+# Local study records and deployment artifacts
+*.sqlite*
+*.db
+*.env
+participations*.json
+*.tar.gz
+*.zip
+PROJECT_STATUS.md

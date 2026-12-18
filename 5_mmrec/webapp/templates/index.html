@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block body_class %}cinema-home{% if completed %} cinema-complete{% endif %}{% endblock %}
+{% block header_languages %}{{ language_links() }}{% endblock %}
+{% block footer_languages %}{% endblock %}
+{% block content %}
+<section class="cinema-hero" aria-labelledby="home-title"{% if completed %} data-completed-participation="{{ g.participation.id }}"{% endif %}>
+  <h1 id="home-title">{{ t("Grazie per aver partecipato!" if completed else "IL TUO PROSSIMO FILM") }}</h1>
+  {% if home_posters %}
+  <div class="cinema-strip">
+    <div class="cinema-frames">
+      {% for poster_url in home_posters %}
+      <img src="{{ poster_url }}" alt="" width="150" height="225" decoding="async" class="cinema-poster">
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  <div class="cinema-copy">
+    {% if completed %}
+    <p>{{ t("Le risposte sono state salvate e la prova è completata.") }}</p>
+    {% else %}
+    {% if error %}<p class="notice" role="alert">{{ t(error) }}</p>{% endif %}
+    <p>{{ t("Scegli da ") }}{{ selection_min }}{{ t(" a ") }}{{ selection_max }}{{ t(" film che ti piacciono e scopri ") }}{{ list_count }}{{ t(" liste di suggerimenti costruite a partire dalla tua selezione.") }}</p>
+    <form method="post" action="{{ url_for('index') }}">
+      <input type="hidden" name="_operation" value="{{ operation_token('home_start') }}">
+      <button class="button primary" type="submit">{{ t("Inizia la prova") }} <span aria-hidden="true">→</span></button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

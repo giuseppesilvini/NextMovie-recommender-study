@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Risultati · consultazione locale</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+{% set devices = {'mobile': 'Mobile', 'desktop': 'PC', 'unknown': 'Non riconosciuto'} %}
+<body><main class="shell">
+  <header class="brand"><a href="{{ url_for('index') }}">RISULTATI · SOLO LETTURA LOCALE</a></header>
+  <section class="glass panel">
+    <h1>Partecipazioni</h1>
+    <p>Snapshot: {{ filename }}</p>
+    {% if detail %}
+      <p><a href="{{ url_for('index') }}">← Tutte le partecipazioni</a></p>
+      <h2>{{ detail.id }}</h2>
+      {% if detail.get('device_type') in devices %}
+      <p>Dispositivo all’avvio: {{ devices[detail.device_type] }}</p>
+      {% endif %}
+      <p>Stato: {{ detail.get('status', 'non disponibile') }} ·
+        Ambiente: {{ detail.get('environment', 'non disponibile') }} ·
+        Classificazione: {{ 'test' if detail.get('is_test') == true else 'reale' if detail.get('is_test') == false else 'non disponibile' }}</p>
+      <p>Film scelti: {{ detail.get('profile', [])|length }} · Liste: {{ detail.get('lists', {})|length }} ·
+        Liste valutate: {{ detail.get('list_answers', {})|length }}</p>
+      {% for number, entry in detail.get('lists', {}).items() %}
+      <details><summary>{{ entry.get('label', number) }} · {{ entry.get('representation', 'non disponibile') }}</summary>
+        <ol>{% for movie in entry.get('movies', []) %}<li>{{ movie.get('title', '') }} · newID {{ movie.get('newID', '') }} · oldID {{ movie.get('oldID', '') }}</li>{% endfor %}</ol>
+      </details>
+      {% endfor %}
+      <h2>Dati integrali salvati</h2>
+      <pre class="saved-json">{{ raw }}</pre>
+    {% else %}
+      <p>Totale {{ total }} · Complete {{ complete }} · Incomplete {{ incomplete }} · Visualizzate {{ records|length }}</p>
+      <form method="get" class="viewer-filters">
+        <label>Stato<select name="status">{% for value, label in [('', 'Tutti'), ('complete', 'Complete'), ('incomplete', 'Incomplete')] %}<option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Classificazione<select name="classification">{% for value, label in [('', 'Tutte'), ('test', 'Test'), ('real', 'Reali'), ('unknown', 'Non disponibile')] %}<option value="{{ value }}" {% if filters.classification == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Ambiente<select name="environment">{% for value in ['', 'local', 'online'] %}<option value="{{ value }}" {% if filters.environment == value %}selected{% endif %}>{{ value or 'Tutti' }}</option>{% endfor %}</select></label>
+        <label>Versione<select name="version"><option value="">Tutte</option>{% for value in versions %}<option {% if filters.version == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+        <label><input type="checkbox" name="repeated" value="1" {% if filters.repeated %}checked{% endif %}> Solo browser con più partecipazioni</label>
+        <button class="button primary">Filtra</button><a href="{{ url_for('index') }}">Azzera filtri</a>
+      </form>
+      <div class="viewer-table"><table><thead><tr><th>Partecipazione</th><th>Stato</th><th>Test</th><th>Ambiente</th><th aria-sort="ascending">Inizio ↑</th><th>Fine</th><th>Dispositivo</th><th>Stesso browser</th></tr></thead>
+      <tbody>{% for row in records %}<tr><td><a href="{{ url_for('detail', identifier=row.id) }}">{{ row.id }}</a></td><td>{{ row.get('status', '') }}</td><td>{{ 'Sì' if row.get('is_test') == true else 'No' if row.get('is_test') == false else 'N/D' }}</td><td>{{ row.get('environment', '') }}</td><td>{{ row.get('started_at')|display_datetime }}</td><td>{{ row.get('completed_at')|display_datetime if row.get('status') == 'complete' else '—' }}</td><td>{{ devices.get(row.get('device_type'), 'Non registrato') }}</td><td>{{ browsers.get(row.get('browser_id'), 0) or 'N/D' }}</td></tr>{% else %}<tr><td colspan="8">Nessuna partecipazione corrispondente.</td></tr>{% endfor %}</tbody></table></div>
+    {% endif %}
+  </section>
+</main></body></html>

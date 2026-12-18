@@ -1,0 +1,534 @@
+{
+    "version": "2.0.0",
+
+    "tasks": [
+        {
+            "label": "Web app - Avvia locale",
+            "detail": "#WEBAPP# Flask su 127.0.0.1:5050 con l'ambiente Python del progetto; nessun training.",
+            "type": "process",
+            "command": "${workspaceFolder}/5_mmrec/_env/bin/python",
+            "args": ["${workspaceFolder}/5_mmrec/webapp/app.py", "--port", "5050"],
+            "options": {"cwd": "${workspaceFolder}"},
+            "problemMatcher": [],
+            "presentation": {"reveal": "always", "panel": "dedicated"}
+        },
+        {
+            "label": "MMRec - Train BPR",
+            "detail": "#MMREC# BPR su m3l-10m. Seleziona un reg_weight numerico per un solo run; YAML esegue i tre pesi.",
+            "type": "process",
+            "command": "${workspaceFolder}/5_mmrec/_env/bin/python",
+            "args": [
+                "${workspaceFolder}/5_mmrec/workflow_tools/runners/launch_training.py",
+                "--model-choice",
+                "BPR",
+                "--dataset-choice",
+                "m3l-10m",
+                "--gpu-choice",
+                "${input:physicalGpu}",
+                "--reg-weight-choice",
+                "${input:regWeightChoice}",
+                "--n-layers-choice",
+                "YAML",
+                "--epochs-choice",
+                "${input:epochsChoice}",
+                "--stopping-step-choice",
+                "${input:stoppingStepChoice}",
+                "--train-batch-size-choice",
+                "${input:trainBatchSizeChoice}"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "focus": true,
+                "panel": "dedicated",
+                "clear": true
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            }
+        },
+
+        {
+            "label": "MMRec - Train VBPR",
+            "detail": "#MMREC# VBPR su m3l-10m. Seleziona un reg_weight numerico per un solo run; YAML esegue i tre pesi.",
+            "type": "process",
+            "command": "${workspaceFolder}/5_mmrec/_env/bin/python",
+            "args": [
+                "${workspaceFolder}/5_mmrec/workflow_tools/runners/launch_training.py",
+                "--model-choice",
+                "VBPR",
+                "--dataset-choice",
+                "m3l-10m",
+                "--gpu-choice",
+                "${input:physicalGpu}",
+                "--reg-weight-choice",
+                "${input:regWeightChoice}",
+                "--n-layers-choice",
+                "YAML",
+                "--epochs-choice",
+                "${input:epochsChoice}",
+                "--stopping-step-choice",
+                "${input:stoppingStepChoice}",
+                "--train-batch-size-choice",
+                "${input:multimodalBatchSizeChoice}"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "focus": true,
+                "panel": "dedicated",
+                "clear": true
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            }
+        },
+
+        {
+            "label": "MMRec - Train LightGCN",
+            "detail": "#MMREC# LightGCN su m3l-10m. Seleziona un reg_weight numerico per un solo run; YAML esegue i tre pesi.",
+            "type": "process",
+            "command": "${workspaceFolder}/5_mmrec/_env/bin/python",
+            "args": [
+                "${workspaceFolder}/5_mmrec/workflow_tools/runners/launch_training.py",
+                "--model-choice",
+                "LightGCN",
+                "--dataset-choice",
+                "m3l-10m",
+                "--gpu-choice",
+                "${input:physicalGpu}",
+                "--reg-weight-choice",
+                "${input:regWeightChoice}",
+                "--n-layers-choice",
+                "${input:lightgcnLayersChoice}",
+                "--epochs-choice",
+                "${input:epochsChoice}",
+                "--stopping-step-choice",
+                "${input:stoppingStepChoice}",
+                "--train-batch-size-choice",
+                "${input:trainBatchSizeChoice}"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "focus": true,
+                "panel": "dedicated",
+                "clear": true
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            }
+        },
+
+        {
+            "label": "MMRec - Train MMGCF",
+            "detail": "#MMREC# MMGCF su m3l-10m. Seleziona un reg_weight numerico per un solo run; YAML esegue i tre pesi. n_ui_layers selezionabile; fusion_mode=mean, weighting=alpha, dropout=0.2, feat_embed_dim=64 da YAML.",
+            "type": "process",
+            "command": "${workspaceFolder}/5_mmrec/_env/bin/python",
+            "args": [
+                "${workspaceFolder}/5_mmrec/workflow_tools/runners/launch_training.py",
+                "--model-choice",
+                "MMGCF",
+                "--dataset-choice",
+                "m3l-10m",
+                "--gpu-choice",
+                "${input:physicalGpu}",
+                "--reg-weight-choice",
+                "${input:regWeightChoice}",
+                "--n-layers-choice",
+                "${input:mmgcfLayersChoice}",
+                "--epochs-choice",
+                "${input:epochsChoice}",
+                "--stopping-step-choice",
+                "${input:stoppingStepChoice}",
+                "--train-batch-size-choice",
+                "${input:multimodalBatchSizeChoice}"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "focus": true,
+                "panel": "dedicated",
+                "clear": true
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            }
+        },
+
+        {
+            "label": "MMRec - Train MMGCF (profilo YAML avanzato)",
+            "detail": "#EXTRA# MMGCF su m3l-10m: tutti gli iperparametri da un profilo YAML esistente, inclusi fusion_mode, weighting, dropout e feat_embed_dim. GPU esplicita.",
+            "type": "process",
+            "command": "${workspaceFolder}/5_mmrec/_env/bin/python",
+            "args": [
+                "${workspaceFolder}/5_mmrec/workflow_tools/runners/launch_training.py",
+                "--model-choice",
+                "MMGCF",
+                "--dataset-choice",
+                "m3l-10m",
+                "--gpu-choice",
+                "${input:physicalGpu}",
+                "--reg-weight-choice",
+                "YAML",
+                "--n-layers-choice",
+                "YAML",
+                "--epochs-choice",
+                "YAML",
+                "--stopping-step-choice",
+                "YAML",
+                "--train-batch-size-choice",
+                "YAML",
+                "--config-file",
+                "${input:mmgcfConfigFile}"
+            ],
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "focus": true,
+                "panel": "dedicated",
+                "clear": true
+            },
+            "options": {
+                "cwd": "${workspaceFolder}"
+            }
+        },
+
+        {
+            "label": "TMUX - Apri training",
+            "detail": "#SESSIONE TRAINING# Apre la sessione di training con indicazioni per scollegarsi senza interromperla.",
+            "type": "process",
+            "command": "bash",
+
+            "args": [
+                "-lc",
+                "SESSION=mmrec-training; if ! tmux has-session -t \"$SESSION\" 2>/dev/null; then echo \"Nessuna sessione $SESSION attiva. Avvia prima il task MMRec - Train del modello desiderato.\"; exit 0; fi; tmux set-option -t \"$SESSION\" status-right \"USCITA: Ctrl+B poi D | %H:%M\"; echo \"Apertura della sessione $SESSION...\"; echo \"Per uscire SENZA fermare il training: premi Ctrl+B, rilascia i tasti, poi premi D.\"; echo \"Oppure usa il task: TMUX - Scollega training.\"; sleep 2; tmux attach-session -t \"$SESSION\"; echo \"Sessione scollegata. Il training continua in background.\""
+            ],
+
+            "problemMatcher": [],
+
+            "presentation": {
+                "reveal": "always",
+                "focus": true,
+                "panel": "dedicated",
+                "clear": true
+            }
+        },
+
+        {
+            "label": "TMUX - Terminale raw",
+            "detail": "#EXTRA# Entra direttamente nel terminale tmux originale senza dashboard o filtri. Uscita: Ctrl+B, poi D.",
+            "type": "process",
+            "command": "bash",
+
+            "args": [
+                "-lc",
+                "SESSION=mmrec-training; if ! tmux has-session -t \"$SESSION\" 2>/dev/null; then echo \"Nessuna sessione $SESSION attiva.\"; exit 0; fi; exec tmux attach-session -t \"$SESSION\""
+            ],
+
+            "problemMatcher": [],
+
+            "presentation": {
+                "reveal": "always",
+                "focus": true,
+                "panel": "dedicated",
+                "clear": true
+            }
+        },
+        {
+            "label": "MMRec - Dashboard live",
+            "detail": "#MONITORING# Mostra una dashboard compatta aggiornata automaticamente senza entrare nella sessione tmux.",
+            "type": "process",
+
+            "command": "${workspaceFolder}/5_mmrec/_env/bin/python",
+
+            "args": [
+                "${workspaceFolder}/5_mmrec/workflow_tools/monitoring/training_live.py",
+                "--session",
+                "mmrec-training",
+                "--interval",
+                "30"
+            ],
+
+            "problemMatcher": [],
+
+            "presentation": {
+                "reveal": "always",
+                "focus": true,
+                "panel": "dedicated",
+                "clear": true
+            }
+        },
+
+        {
+            "label": "MMRec - Riepilogo training runs",
+            "type": "shell",
+            "command": "${workspaceFolder}/5_mmrec/_env/bin/python",
+            "args": [
+                "${workspaceFolder}/5_mmrec/workflow_tools/monitoring/training_runs_summary.py"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true,
+                "focus": true
+            },
+            "problemMatcher": [],
+            "detail": "#MONITORING# Tutti i training registrati: completati, attivi e non completati, inclusi quelli brevi."
+        },
+
+        {
+            "label": "TMUX - Scollega training",
+            "detail": "#SESSIONE TRAINING# Scollega i client tmux lasciando il training attivo in background.",
+            "type": "process",
+            "command": "bash",
+
+            "args": [
+                "-lc",
+                "SESSION=mmrec-training; if tmux has-session -t \"$SESSION\" 2>/dev/null; then tmux detach-client -s \"$SESSION\" 2>/dev/null || true; echo \"Sessione $SESSION scollegata. Il training continua in background.\"; else echo \"Nessuna sessione $SESSION attiva.\"; fi"
+            ],
+
+            "problemMatcher": [],
+
+            "presentation": {
+                "reveal": "always",
+                "focus": false,
+                "panel": "dedicated",
+                "clear": true
+            }
+        },
+
+        {
+            "label": "TMUX - Chiudi training",
+            "detail": "#SESSIONE TRAINING# Chiude definitivamente la sessione tmux. Se il training è attivo viene interrotto.",
+            "type": "process",
+            "command": "bash",
+
+            "args": [
+                "-lc",
+                "SESSION=mmrec-training; if tmux has-session -t \"$SESSION\" 2>/dev/null; then tmux kill-session -t \"$SESSION\"; echo \"Sessione $SESSION chiusa.\"; else echo \"Nessuna sessione $SESSION attiva.\"; fi"
+            ],
+
+            "problemMatcher": [],
+
+            "presentation": {
+                "reveal": "always",
+                "focus": false,
+                "panel": "dedicated",
+                "clear": true
+            }
+        },
+
+        {
+            "label": "TMUX - Controlla training",
+            "detail": "#CHECK# Mostra uno snapshot dello stato, progresso dell'epoca, tempi, metriche e checkpoint.",
+            "type": "process",
+
+            "command": "${workspaceFolder}/5_mmrec/_env/bin/python",
+
+            "args": [
+                "${workspaceFolder}/5_mmrec/workflow_tools/monitoring/training_status.py",
+                "--session",
+                "mmrec-training"
+            ],
+
+            "problemMatcher": [],
+
+            "presentation": {
+                "reveal": "always",
+                "focus": false,
+                "panel": "dedicated",
+                "clear": true
+            }
+        },
+
+        {
+            "label": "MMRec - Stato processo training",
+            "detail": "#MONITORING# Mostra PID, durata, CPU e RAM del processo Python del training corrente.",
+            "type": "process",
+            "command": "bash",
+
+            "args": [
+                "-lc",
+                "SESSION=mmrec-training; if ! tmux has-session -t \"$SESSION\" 2>/dev/null; then echo \"Nessuna sessione $SESSION attiva.\"; exit 0; fi; PANE_PID=$(tmux list-panes -t \"$SESSION\" -F '#{pane_pid}' | head -n1); PYTHON_PID=$(pgrep -P \"$PANE_PID\" -f 'run_training.py' | head -n1); if [ -z \"$PYTHON_PID\" ]; then echo \"Nessun processo run_training.py trovato.\"; echo; echo \"Processi della sessione:\"; pstree -ap \"$PANE_PID\"; exit 0; fi; ps -p \"$PYTHON_PID\" -o pid,etime,%cpu,%mem,cmd"
+            ],
+
+            "problemMatcher": [],
+
+            "presentation": {
+                "reveal": "always",
+                "focus": false,
+                "panel": "dedicated",
+                "clear": true
+            }
+        },
+
+        {
+            "label": "GPU - Monitor training live",
+            "detail": "#MONITORING# Monitora ogni secondo utilizzo, memoria, temperatura e processo della GPU fisica selezionata.",
+            "type": "process",
+            "command": "bash",
+
+            "args": [
+                "-lc",
+                "SESSION=mmrec-training; if ! tmux has-session -t \"$SESSION\" 2>/dev/null; then echo \"Nessuna sessione $SESSION attiva.\"; exit 0; fi; GPU=$(tmux show-options -v -t \"$SESSION\" @mmrec_gpu 2>/dev/null); if [ -z \"$GPU\" ]; then echo \"GPU non disponibile nei metadata della sessione.\"; exit 0; fi; echo \"Monitoring GPU fisica $GPU - Ctrl+C per uscire\"; sleep 1; watch -n 1 \"nvidia-smi -i $GPU\""
+            ],
+
+            "problemMatcher": [],
+
+            "presentation": {
+                "reveal": "always",
+                "focus": true,
+                "panel": "dedicated",
+                "clear": true
+            }
+        },
+
+        {
+            "label": "TMUX - Lista sessioni",
+            "detail": "#CHECK# Mostra tutte le sessioni tmux attualmente presenti sul server.",
+            "type": "process",
+            "command": "bash",
+
+            "args": [
+                "-lc",
+                "tmux ls 2>/dev/null || echo \"Nessuna sessione tmux attiva.\""
+            ],
+
+            "problemMatcher": [],
+
+            "presentation": {
+                "reveal": "always",
+                "focus": false,
+                "panel": "dedicated",
+                "clear": true
+            }
+        }
+    ],
+
+    "options": {
+        "env": {
+            "PATH": "${workspaceFolder}/5_mmrec/_env/bin:${env:PATH}"
+        }
+    },
+
+    "inputs": [
+        {
+            "id": "physicalGpu",
+            "type": "pickString",
+            "description": "GPU fisica su server (0 o 1; predefinita 1, non dallo YAML)",
+            "options": ["1", "0"],
+            "default": "1"
+        },
+
+        {
+            "id": "regWeightChoice",
+            "type": "pickString",
+            "description": "reg_weight: numero = UN SOLO run; YAML = sweep completo di 3 run",
+            "options": [
+                "YAML (predefinita: [0.01, 0.001, 0.0001])",
+                "0.0001",
+                "0.001",
+                "0.01"
+            ],
+            "default": "YAML (predefinita: [0.01, 0.001, 0.0001])"
+        },
+
+        {
+            "id": "lightgcnLayersChoice",
+            "type": "pickString",
+            "description": "LightGCN: n_layers",
+            "options": [
+                "YAML (predefinita: 3)",
+                "1",
+                "2",
+                "3",
+                "4"
+            ],
+            "default": "YAML (predefinita: 3)"
+        },
+
+        {
+            "id": "mmgcfLayersChoice",
+            "type": "pickString",
+            "description": "MMGCF: n_ui_layers (fusion_mode=mean, weighting=alpha, dropout=0.2, feat_embed_dim=64 da YAML; per cambiarli usa il task profilo YAML avanzato)",
+            "options": [
+                "YAML (predefinita: 3)",
+                "1",
+                "2",
+                "3",
+                "4"
+            ],
+            "default": "YAML (predefinita: 3)"
+        },
+
+        {
+            "id": "epochsChoice",
+            "type": "pickString",
+            "description": "Numero massimo di epoche",
+            "options": [
+                "YAML (predefinita: 1000)",
+                "1",
+                "10",
+                "20",
+                "100",
+                "200",
+                "500",
+                "1000"
+            ],
+            "default": "YAML (predefinita: 1000)"
+        },
+
+        {
+            "id": "stoppingStepChoice",
+            "type": "pickString",
+            "description": "Early stopping: epoche senza miglioramento",
+            "options": [
+                "YAML (predefinita: 20)",
+                "1",
+                "5",
+                "10",
+                "20"
+            ],
+            "default": "YAML (predefinita: 20)"
+        },
+
+        {
+            "id": "trainBatchSizeChoice",
+            "type": "pickString",
+            "description": "Batch size BPR/LightGCN (per LightGCN il valore operativo abituale è 16384)",
+            "options": [
+                "YAML (predefinita: 2048)",
+                "2048",
+                "4096",
+                "8192",
+                "16384"
+            ],
+            "default": "YAML (predefinita: 2048)"
+        },
+
+        {
+            "id": "multimodalBatchSizeChoice",
+            "type": "pickString",
+            "description": "Batch size VBPR/MMGCF dal profilo m3l10m_multimodal.yaml",
+            "options": [
+                "YAML (predefinita: 16384)",
+                "2048",
+                "4096",
+                "8192",
+                "16384"
+            ],
+            "default": "YAML (predefinita: 16384)"
+        },
+
+        {
+            "id": "mmgcfConfigFile",
+            "type": "promptString",
+            "description": "Profilo YAML MMGCF ESISTENTE (percorso assoluto o relativo al repository): n_ui_layers, reg_weight, fusion_mode, weighting, dropout, feat_embed_dim, epochs, stopping_step, train_batch_size. Nessun override numerico dal task.",
+            "default": "5_mmrec/workflow_tools/configs/m3l10m_multimodal.yaml"
+        }
+    ]
+}

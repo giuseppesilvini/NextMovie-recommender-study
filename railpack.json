@@ -1,0 +1,16 @@
+{
+  "$schema": "https://schema.railpack.com",
+  "provider": "python",
+  "packages": {"python": "3.12.3"},
+  "steps": {
+    "install": {
+      "inputs": [
+        "...",
+        {"local": true, "include": ["5_mmrec/webapp/requirements-linux.txt"]}
+      ]
+    }
+  },
+  "deploy": {
+    "startCommand": "gunicorn --chdir 5_mmrec/webapp --workers 1 --threads 2 --bind 0.0.0.0:$PORT 'app:create_app()'"
+  }
+}

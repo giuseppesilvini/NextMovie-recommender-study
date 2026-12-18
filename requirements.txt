@@ -1,0 +1,4 @@
+# MOD: ingresso del build Python; sole dipendenze web Linux, senza notebook.
+--require-hashes
+--only-binary :all:
+-r requirements-linux.txt

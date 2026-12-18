@@ -1,0 +1,4 @@
+{% macro poster(old_id=none, compact=false) %}
+{% set image = poster_urls.get(old_id) if old_id is not none else none %}
+<div class="poster {% if compact %}mini-poster{% endif %}" aria-hidden="true"><span>◈</span><img class="poster-image" {% if image %}src="{{ image }}"{% else %}hidden{% endif %} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div>
+{% endmacro %}

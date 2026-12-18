@@ -1,0 +1,10 @@
+{% macro scale(questions, values, numbered=false) %}
+<p class="hint">{{ t("Da 1 «Per niente d’accordo» a 5 «Del tutto d’accordo».") }}</p>
+{% set count = namespace(regular=0) %}
+{% for key, text in questions.items() %}
+{% if key != "_attention" %}{% set count.regular = count.regular + 1 %}{% endif %}
+<fieldset class="question"><legend>{% if numbered and key != "_attention" %}{{ count.regular }}. {% endif %}{{ t(text) }}</legend><div class="scale">
+{% for value in range(1, 6) %}<label><input type="radio" name="{{ key }}" value="{{ value }}" required {% if values.get(key)|string == value|string %}checked{% endif %}> {{ value }}</label>{% endfor %}
+</div></fieldset>
+{% endfor %}
+{% endmacro %}
